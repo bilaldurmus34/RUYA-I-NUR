@@ -143,7 +143,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   onClick={() => onSelectCategory(category.id)}
                   className="flex flex-col items-start rounded-2xl border border-stone-200 bg-white p-4 text-left shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50/40"
                 >
-                  <span className="text-2xl mb-2">{category.icon}</span>
+                  <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+                    <BookOpen className="h-4 w-4" />
+                  </div>
                   <span className="font-semibold text-sm text-stone-900">
                     {category.name}
                   </span>
