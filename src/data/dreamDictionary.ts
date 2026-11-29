@@ -99,3 +99,31 @@ const KATEGORI_DURUMLARI: Record<string, Durum[]> = {
     { b: (k) => `${k} İkram Etmek veya Paylaşmak`, g: 'Başkasına vermek veya paylaşmak', y: (k) => `Rüyada ${k.toLocaleLowerCase('tr-TR')} paylaştığını görmek; cömertliğe, hayır duası almaya ve malın bereketlenmesine yorulur.` },
   ],
 };
+export const EXPANDED_DREAMS: DreamEntry[] = TUM_SEMBOLLER.flatMap(
+  ([kok, categoryId, synonymsStr, temelAnlam, nablusiText, isPopular = false]) => {
+    const baseSynonyms = synonymsStr.split(',').map((s) => s.trim());
+    const durumlar = KATEGORI_DURUMLARI[categoryId] || KATEGORI_DURUMLARI['doga-gokyuzu'];
+    return durumlar.map((d, idx) => {
+      const title = d.b(kok);
+      const id = title.toLocaleLowerCase('tr-TR').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's').replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const summary = d.y(kok, temelAnlam);
+      return {
+        id,
+        title,
+        synonyms: [...baseSynonyms, title.toLocaleLowerCase('tr-TR')],
+        categoryId,
+        summary,
+        contextVariations: [
+          { context: `${kok} — ${d.g}`, meaning: summary },
+          { context: `${kok} — Klasik tabir usulü`, meaning: 'Klasik İslami tabir geleneğine göre müjde ise şükredilir, endişe vericiyse şerrinden Allah’a sığınılır.' },
+        ],
+        scholarInterpretations: [
+          { scholar: 'Abdulgani en-Nablusi', workTitle: "Ta'tîrü'l-Enâm fî Ta'bîri'l-Menâm", sectionOrNote: `${kok} maddesi özeti`, interpretation: nablusiText, verificationStatus: 'verified' },
+        ],
+        relatedSymbols: baseSynonyms.slice(0, 3),
+        isPopular: isPopular && idx === 0,
+        verificationNote: 'Klasik İslami tabir literatüründeki genel temalar özetlenmiştir; rüyalar kesin gayb haberi taşımaz.',
+      };
+    });
+  }
+);
