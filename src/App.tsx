@@ -5,13 +5,13 @@ import { DreamEntry, DreamCategory } from './types/dream';
 import { HomeView } from './components/HomeView';
 
 const DEFAULT_CATEGORIES: DreamCategory[] = [
-  { id: 'su-deniz', name: 'Su ve Deniz', description: 'Deniz, nehir, yağmur ve berrak sulara dair tabirler' },
-  { id: 'hayvanlar', name: 'Hayvanlar', description: 'Kuş, yılan, at ve diğer canlıların sembolik anlamları' },
-  { id: 'doga-gokyuzu', name: 'Doğa ve Gökyüzü', description: 'Uçmak, ay, güneş, dağ ve tabiat olayları' },
-  { id: 'aile-insan', name: 'Aile ve İnsan', description: 'Vefat eden yakınlar, misafir, yolculuk ve hâller' },
-  { id: 'kuran-i-kerim', name: "Kur'an-ı Kerim", description: 'Mushaf, tilavet, sureler ve hikmetli işaretler' },
-  { id: 'ibadet-mekan', name: 'İbadet ve Mekân', description: 'Namaz, cami, Kâbe, abdest ve manevi mekânlar' },
-  { id: 'esya-nimet', name: 'Eşya ve Nimet', description: 'Altın, yüzük, ekmek, elbise ve rızık sembolleri' },
+  { id: 'su-deniz', name: 'Su ve Deniz', description: 'Deniz, nehir, yağmur ve berrak sulara dair tabirler', iconName: 'Waves' },
+  { id: 'hayvanlar', name: 'Hayvanlar', description: 'Kuş, yılan, at ve diğer canlıların sembolik anlamları', iconName: 'Bird' },
+  { id: 'doga-gokyuzu', name: 'Doğa ve Gökyüzü', description: 'Uçmak, ay, güneş, dağ ve tabiat olayları', iconName: 'CloudSun' },
+  { id: 'aile-insan', name: 'Aile ve İnsan', description: 'Vefat eden yakınlar, misafir, yolculuk ve hâller', iconName: 'Users' },
+  { id: 'kuran-i-kerim', name: "Kur'an-ı Kerim", description: 'Mushaf, tilavet, sureler ve hikmetli işaretler', iconName: 'BookOpen' },
+  { id: 'ibadet-mekan', name: 'İbadet ve Mekân', description: 'Namaz, cami, Kâbe, abdest ve manevi mekânlar', iconName: 'Moon' },
+  { id: 'esya-nimet', name: 'Eşya ve Nimet', description: 'Altın, yüzük, ekmek, elbise ve rızık sembolleri', iconName: 'Sparkles' },
 ];
 
 export function App() {
