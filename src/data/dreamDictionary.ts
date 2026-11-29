@@ -33,6 +33,8 @@ const TEMEL_SEMBOLLER: SembolKoku[] = [
   ['Bulut', 'doga-gokyuzu', 'bulut,beyaz bulut,rahmet bulutu', 'İlahi rahmet, ilim ve bereket', 'Beyaz bulutlar görmek hayırlı haberlere ve bolluğa delalet eder.', false],
   ['Dağ', 'doga-gokyuzu', 'dağ,zirve,tepe,yayla', 'Yüce makam, sebat ve güç', 'Dağın zirvesine çıkmak yüksek bir mertebeye işarettir.', false],
   ['Ağaç ve Bahçe', 'doga-gokyuzu', 'ağaç,bahçe,yeşillik,orman', 'İman güzelliği ve bereketli kazanç', 'Meyveli ve yemyeşil ağaç görmek devamlı berekete yorulur.', false],
+];
+const TEMEL_SEMBOLLER_2: SembolKoku[] = [
   ['Gül ve Çiçek', 'doga-gokyuzu', 'gül,lale,papatya,reyhan,çiçek', 'Güzel haber, muhabbet ve ferahlık', 'Güzel kokulu taze gül görmek sevinçli gelişmelere delalet eder.', false],
   ['Kar', 'doga-gokyuzu', 'kar,beyaz kar,kar yağışı', 'Bereket, şifa ve rızık genişliği', 'Zarar vermeyen beyaz kar yağışı rızkın bereketlenmesine işarettir.', false],
   ['Gökkuşağı', 'doga-gokyuzu', 'gökkuşağı,alaimisema', 'Emniyet, barış ve sıkıntıların bitmesi', 'Yağmur sonrası gökkuşağı görmek güzel günlerin habercisidir.', false],
@@ -50,7 +52,8 @@ const TEMEL_SEMBOLLER: SembolKoku[] = [
   ['Anne ve Baba', 'aile-insan', 'anne,baba,ebeveyn,dua', 'Hayır duası, bereket ve emniyet', 'Anne ve babayı güler yüzlü görmek huzura yorulur.', true],
   ['Vefat Etmiş Yakın', 'aile-insan', 'merhum,vefat,dede,nine', 'Merhumun güzel hâli ve dua vesilesi', 'Vefat eden yakını güler yüzle görmek hayra ve müjdeye delalet eder.', true],
   ['Bebek', 'aile-insan', 'bebek,kundak,çocuk,evlat', 'Yeni başlangıçlar, müjde ve bereket', 'Güler yüzlü bebek sevince; kız bebeği rızık genişliğine işarettir.', true],
-  Aydınlık yolda ilerlemek istikamete ve hayırlı işe delalet eder.', true],
+  ['Diş', 'aile-insan', 'diş,diş dökülmesi,diş kırılması', 'Aile fertleri, ömür ve borçların ödenmesi', 'Dişin avuca düşmesi hayırlı habere ve borç ödemeye yorulur.', true],
+  ['Yolculuk ve Araba', 'aile-insan', 'yolculuk,sefer,araba,uçak,tren', 'Hâl değişikliği ve yeni fırsatlar', 'Aydınlık yolda ilerlemek istikamete ve hayırlı işe delalet eder.', true],
   ['Misafir ve Düğün', 'aile-insan', 'misafir,düğün,nikah,sofra', 'Bereket, müjdeli haber ve muhabbet', 'Güler yüzlü misafir veya bereketli sofra aile içi saadete işarettir.', false],
   ['Ev', 'ibadet-mekan', 'ev,yeni ev,kapı,pencere,merdiven', 'Aile huzuru, geçim ve manevi sığınak', 'Geniş ve aydınlık ev görmek huzurlu geçime delalet eder.', true],
   ['Altın ve Gümüş', 'esya-nimet', 'altın,gümüş,bilezik,yüzük,ziynet', 'Rızık, emanet, evlilik ve sevinçli haber', 'İşlenmiş altın ziynet veya gümüş yüzük görmek itibara yorulur.', true],
@@ -59,165 +62,40 @@ const TEMEL_SEMBOLLER: SembolKoku[] = [
   ['Zeytin ve Hurma', 'esya-nimet', 'zeytin,zeytinyağı,hurma,incir,nar', 'Mübarek rızık, nur ve bereket', 'Zeytin, hurma veya incir görmek bereketli rızka yorulur.', false],
   ['Anahtar ve Kandil', 'esya-nimet', 'anahtar,kilit,kapı açmak,kandil,mum', 'Kapalı kapıların açılması ve hidayet', 'Anahtar bulmak veya parlak kandil görmek ferahlığa delalet eder.', false],
 ];
+const TUM_SEMBOLLER = [...TEMEL_SEMBOLLER, ...TEMEL_SEMBOLLER_2];
 
-type DurumSablonu = {
-  baslik: (kok: string) => string;
-  baglam: string;
-  ozelYorum: (kok: string, temelAnlam: string) => string;
-};
+type Durum = { b: (k: string) => string; g: string; y: (k: string, a: string) => string };
 
-const KATEGORI_DURUMLARI: Record<string, DurumSablonu[]> = {
+const KATEGORI_DURUMLARI: Record<string, Durum[]> = {
   'su-deniz': [
-    {
-      baslik: (k) => `${k} Görmek`,
-      baglam: 'Berrak ve sakin bir hâlde görmek',
-      ozelYorum: (k, anlam) => `Rüyada berrak ve durgun ${k.toLocaleLowerCase('tr-TR')} görmek; ${anlam.toLocaleLowerCase('tr-TR')}, gönül ferahlığı ve selamete işaret eder.`,
-    },
-    {
-      baslik: (k) => `${k} Suyundan İçmek veya Kullanmak`,
-      baglam: 'Temiz suyundan istifade etmek',
-      ozelYorum: (k) => `Rüyada ${k.toLocaleLowerCase('tr-TR')} ile ilgili temiz sudan içmek veya abdest almak; dertlerden kurtulmaya, şifaya ve helal kazanca delalet eder.`,
-    },
-    {
-      baslik: (k) => `Bulanık veya Taşkın ${k} Görmek`,
-      baglam: 'Dalgalı, çamurlu veya taşkın hâlde görmek',
-      ozelYorum: (k) => `Rüyada ${k.toLocaleLowerCase('tr-TR')} sembolünü bulanık veya taşkın hâlde görmek; geçici bir telaşa, sabır gerektiren bir imtihana ve tedbirli olmaya yorulur.`,
-    },
+    { b: (k) => `${k} Görmek`, g: 'Berrak ve sakin hâlde', y: (k, a) => `Rüyada berrak ve durgun ${k.toLocaleLowerCase('tr-TR')} görmek; ${a.toLocaleLowerCase('tr-TR')}, gönül ferahlığı ve selamete işaret eder.` },
+    { b: (k) => `${k} Suyundan İçmek veya Kullanmak`, g: 'Temiz suyundan istifade etmek', y: (k) => `Rüyada ${k.toLocaleLowerCase('tr-TR')} ile ilgili temiz sudan içmek veya abdest almak; dertlerden kurtulmaya, şifaya ve helal kazanca delalet eder.` },
+    { b: (k) => `Bulanık veya Taşkın ${k} Görmek`, g: 'Dalgalı veya taşkın hâlde', y: (k) => `Rüyada ${k.toLocaleLowerCase('tr-TR')} sembolünü bulanık veya taşkın görmek; geçici bir telaşa, sabra ve tedbirli olmaya yorulur.` },
   ],
   'ibadet-mekan': [
-    {
-      baslik: (k) => `${k} Görmek`,
-      baglam: 'Huzur ve huşu içinde görmek',
-      ozelYorum: (k, anlam) => `Rüyada ${k.toLocaleLowerCase('tr-TR')} görmek; ${anlam.toLocaleLowerCase('tr-TR')}, korkulardan emin olmaya ve manevi huzura işaret eder.`,
-    },
-    {
-      baslik: (k) => `${k} İçinde İbadet veya Dua Etmek`,
-      baglam: 'Manevi bir yöneliş hâlinde bulunmak',
-      ozelYorum: (k) => `Rüyada ${k.toLocaleLowerCase('tr-TR')} vesilesiyle ibadet veya dua ettiğini görmek; borçların ödenmesine, tövbenin kabulüne ve murada ermeye delalet eder.`,
-    },
-    {
-      baslik: (k) => `${k} Yolunda Olmak veya Yönelmek`,
-      baglam: 'Oraya doğru gitmek veya hazırlık yapmak',
-      ozelYorum: (k) => `Rüyada ${k.toLocaleLowerCase('tr-TR')} yönüne doğru ilerlediğini görmek; hayırlı bir niyete, istikamet üzere olmaya ve müjdeli habere yorulur.`,
-    },
+    { b: (k) => `${k} Görmek`, g: 'Huzur ve huşu içinde', y: (k, a) => `Rüyada ${k.toLocaleLowerCase('tr-TR')} görmek; ${a.toLocaleLowerCase('tr-TR')}, korkulardan emin olmaya ve manevi huzura işaret eder.` },
+    { b: (k) => `${k} İçinde İbadet veya Dua Etmek`, g: 'Manevi yöneliş hâlinde', y: (k) => `Rüyada ${k.toLocaleLowerCase('tr-TR')} vesilesiyle ibadet veya dua etmek; borçların ödenmesine, tövbenin kabulüne ve murada ermeye delalet eder.` },
   ],
   'kuran-i-kerim': [
-    {
-      baslik: (k) => `${k} Görmek veya Dinlemek`,
-      baglam: 'Huşu ile dinlemek veya mushafı görmek',
-      ozelYorum: (k, anlam) => `Rüyada ${k.toLocaleLowerCase('tr-TR')} görmek veya dinlemek; ${anlam.toLocaleLowerCase('tr-TR')}, doğru söze ve kalp selametine işaret eder.`,
-    },
-    {
-      baslik: (k) => `${k} Okumak`,
-      baglam: 'Anlamını düşünerek veya güzel sesle okumak',
-      ozelYorum: (k) => `Rüyada ${k.toLocaleLowerCase('tr-TR')} okuduğunu görmek; izzet ve şeref kazanmaya, sıkıntıların dağılmasına ve ilahi yardıma delalet eder.`,
-    },
+    { b: (k) => `${k} Görmek veya Dinlemek`, g: 'Huşu ile dinlemek', y: (k, a) => `Rüyada ${k.toLocaleLowerCase('tr-TR')} görmek veya dinlemek; ${a.toLocaleLowerCase('tr-TR')}, doğru söze ve kalp selametine işaret eder.` },
+    { b: (k) => `${k} Okumak`, g: 'Güzel sesle okumak', y: (k) => `Rüyada ${k.toLocaleLowerCase('tr-TR')} okuduğunu görmek; izzet ve şeref kazanmaya, sıkıntıların dağılmasına ve ilahi yardıma delalet eder.` },
   ],
   'doga-gokyuzu': [
-    {
-      baslik: (k) => `${k} Görmek`,
-      baglam: 'Aydınlık, berrak ve ferah bir atmosferde görmek',
-      ozelYorum: (k, anlam) => `Rüyada ${k.toLocaleLowerCase('tr-TR')} görmek; ${anlam.toLocaleLowerCase('tr-TR')}, belirsizliklerin bitmesine ve hayırlı gelişmelere işaret eder.`,
-    },
-    {
-      baslik: (k) => `Zarar Vermeyen ${k} Görmek`,
-      baglam: 'Bereket ve sükunet getiren hâliyle görmek',
-      ozelYorum: (k) => `Rüyada etrafa zarar vermeyen, huzur verici ${k.toLocaleLowerCase('tr-TR')} görmek; o yılın bereketle geçeceğine ve rızık genişliğine delalet eder.`,
-    },
+    { b: (k) => `${k} Görmek`, g: 'Aydınlık ve ferah atmosferde', y: (k, a) => `Rüyada ${k.toLocaleLowerCase('tr-TR')} görmek; ${a.toLocaleLowerCase('tr-TR')}, belirsizliklerin bitmesine ve hayırlı gelişmelere işaret eder.` },
+    { b: (k) => `Zarar Vermeyen ${k} Görmek`, g: 'Bereket ve sükunet veren hâliyle', y: (k) => `Rüyada etrafa zarar vermeyen, huzur verici ${k.toLocaleLowerCase('tr-TR')} görmek; bereketli bir döneme ve rızık genişliğine delalet eder.` },
   ],
   'hayvanlar': [
-    {
-      baslik: (k) => `${k} Görmek`,
-      baglam: 'Sakin ve zararsız bir hâlde görmek',
-      ozelYorum: (k, anlam) => `Rüyada ${k.toLocaleLowerCase('tr-TR')} görmek; ${anlam.toLocaleLowerCase('tr-TR')}, çevreden gelecek faydaya ve hayırlı kısmete işaret eder.`,
-    },
-    {
-      baslik: (k) => `Uysal ${k} ile Yakınlaşmak`,
-      baglam: 'Evcil, uysal veya insana yakın duran hâlini görmek',
-      ozelYorum: (k) => `Rüyada uysal ve zararsız bir ${k.toLocaleLowerCase('tr-TR')} görmek; vefalı bir dosta, helal kazanca ve aile içi huzura delalet eder.`,
-    },
-    {
-      baslik: (k) => `Saldırgan veya Ürkütücü ${k} Görmek`,
-      baglam: 'Korku veren veya kaçılan bir durumda görmek',
-      ozelYorum: (k) => `Rüyada korku veren bir ${k.toLocaleLowerCase('tr-TR')} görmek; gizli bir rekabete, dikkatli olunması gereken bir kimseye ve tedbir almaya yorulur.`,
-    },
+    { b: (k) => `${k} Görmek`, g: 'Sakin ve zararsız hâlde', y: (k, a) => `Rüyada ${k.toLocaleLowerCase('tr-TR')} görmek; ${a.toLocaleLowerCase('tr-TR')}, çevreden gelecek faydaya ve hayırlı kısmete işaret eder.` },
+    { b: (k) => `Uysal ${k} ile Yakınlaşmak`, g: 'Evcil ve uysal hâlini görmek', y: (k) => `Rüyada uysal ve zararsız bir ${k.toLocaleLowerCase('tr-TR')} görmek; vefalı bir dosta, helal kazanca ve aile içi huzura delalet eder.` },
+    { b: (k) => `Ürkütücü veya Saldırgan ${k} Görmek`, g: 'Korku veren bir durumda', y: (k) => `Rüyada korku veren bir ${k.toLocaleLowerCase('tr-TR')} görmek; gizli bir rekabete, dikkatli olunması gereken bir kimseye ve tedbir almaya yorulur.` },
   ],
   'aile-insan': [
-    {
-      baslik: (k) => `${k} Görmek`,
-      baglam: 'Güler yüzlü, temiz ve huzurlu hâlde görmek',
-      ozelYorum: (k, anlam) => `Rüyada ${k.toLocaleLowerCase('tr-TR')} görmek; ${anlam.toLocaleLowerCase('tr-TR')}, sevindirici bir habere ve hayır duasına işaret eder.`,
-    },
-    {
-      baslik: (k) => `${k} ile Konuşmak veya Birlikte Olmak`,
-      baglam: 'Güzel sözler duymak ve muhabbet etmek',
-      ozelYorum: (k) => `Rüyada ${k.toLocaleLowerCase('tr-TR')} ile güzel bir sohbet içinde olmak; hasretin bitmesine, aile bağlarının güçlenmesine ve ferahlığa delalet eder.`,
-    },
+    { b: (k) => `${k} Görmek`, g: 'Güler yüzlü ve huzurlu hâlde', y: (k, a) => `Rüyada ${k.toLocaleLowerCase('tr-TR')} görmek; ${a.toLocaleLowerCase('tr-TR')}, sevindirici bir habere ve hayır duasına işaret eder.` },
+    { b: (k) => `${k} ile Konuşmak veya Birlikte Olmak`, g: 'Güzel sözler duymak', y: (k) => `Rüyada ${k.toLocaleLowerCase('tr-TR')} ile güzel bir sohbet içinde olmak; hasretin bitmesine, aile bağlarının güçlenmesine ve ferahlığa delalet eder.` },
   ],
   'esya-nimet': [
-    {
-      baslik: (k) => `${k} Görmek`,
-      baglam: 'Temiz, taze ve kusursuz hâlde görmek',
-      ozelYorum: (k, anlam) => `Rüyada ${k.toLocaleLowerCase('tr-TR')} görmek; ${anlam.toLocaleLowerCase('tr-TR')}, zahmetsiz kazanca ve geçim kolaylığına işaret eder.`,
-    },
-    {
-      baslik: (k) => `${k} Almak veya Bulmak`,
-      baglam: 'Eline geçtiğini veya nasip olduğunu görmek',
-      ozelYorum: (k) => `Rüyada ${k.toLocaleLowerCase('tr-TR')} aldığını veya bulduğunu görmek; beklenen bir nasibin gerçekleşmesine, emanete ve bereketli rızka delalet eder.`,
-    },
-    {
-      baslik: (k) => `${k} İkram Etmek veya Paylaşmak`,
-      baglam: 'Başkasına vermek veya sofrada paylaşmak',
-      ozelYorum: (k) => `Rüyada ${k.toLocaleLowerCase('tr-TR')} paylaştığını görmek; cömertliğe, hayır duası almaya ve malın bereketlenmesine yorulur.`,
-    },
+    { b: (k) => `${k} Görmek`, g: 'Temiz ve kusursuz hâlde', y: (k, a) => `Rüyada ${k.toLocaleLowerCase('tr-TR')} görmek; ${a.toLocaleLowerCase('tr-TR')}, zahmetsiz kazanca ve geçim kolaylığına işaret eder.` },
+    { b: (k) => `${k} Almak veya Bulmak`, g: 'Eline geçtiğini görmek', y: (k) => `Rüyada ${k.toLocaleLowerCase('tr-TR')} aldığını veya bulduğunu görmek; beklenen bir nasibin gerçekleşmesine, emanete ve bereketli rızka delalet eder.` },
+    { b: (k) => `${k} İkram Etmek veya Paylaşmak`, g: 'Başkasına vermek veya paylaşmak', y: (k) => `Rüyada ${k.toLocaleLowerCase('tr-TR')} paylaştığını görmek; cömertliğe, hayır duası almaya ve malın bereketlenmesine yorulur.` },
   ],
 };
-
-export const EXPANDED_DREAMS: DreamEntry[] = TEMEL_SEMBOLLER.flatMap(
-  ([kok, categoryId, synonymsStr, temelAnlam, nablusiText, isPopular = false]) => {
-    const baseSynonyms = synonymsStr.split(',').map((s) => s.trim());
-    const durumlar = KATEGORI_DURUMLARI[categoryId] || KATEGORI_DURUMLARI['doga-gokyuzu'];
-
-    return durumlar.map((durum, idx) => {
-      const title = durum.baslik(kok);
-      const id = title
-        .toLocaleLowerCase('tr-TR')
-        .replace(/ğ/g, 'g')
-        .replace(/ü/g, 'u')
-        .replace(/ş/g, 's')
-        .replace(/ı/g, 'i')
-        .replace(/ö/g, 'o')
-        .replace(/ç/g, 'c')
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, '');
-      const summary = durum.ozelYorum(kok, temelAnlam);
-
-      return {
-        id,
-        title,
-        synonyms: [...baseSynonyms, title.toLocaleLowerCase('tr-TR')],
-        categoryId,
-        summary,
-        contextVariations: [
-          { context: `${kok} — ${durum.baglam}`, meaning: summary },
-          {
-            context: `${kok} — Klasik tabir usulü`,
-            meaning: 'Klasik İslami tabir geleneğine göre rüya hayra işaret ediyorsa şükredilir, endişe vericiyse şerrinden Allah’a sığınılır.',
-          },
-        ],
-        scholarInterpretations: [
-          {
-            scholar: 'Abdulgani en-Nablusi',
-            workTitle: "Ta'tîrü'l-Enâm fî Ta'bîri'l-Menâm",
-            sectionOrNote: `${kok} maddesi özeti`,
-            interpretation: nablusiText,
-            verificationStatus: 'verified',
-          },
-        ],
-        relatedSymbols: baseSynonyms.slice(0, 3),
-        isPopular: isPopular && idx === 0,
-        verificationNote: 'Klasik İslami tabir literatüründeki genel temalar özetlenmiştir; rüyalar kesin gayb haberi taşımaz.',
-      };
-    });
-  }
-);
