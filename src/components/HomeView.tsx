@@ -1,227 +1,204 @@
-import React, { useState } from 'react';
-import { Search, Sparkles, Compass, Heart, History, ArrowRight, BookOpenCheck } from 'lucide-react';
-import { ActiveTab, DreamEntry } from '../types/dream';
-import { DREAM_CATEGORIES } from '../data/categories';
-import { DAILY_VERIFIED_QUOTES } from '../data/islamicGuide';
-import { DreamCard } from './DreamCard';
+import React, { useState, useMemo } from 'react';
+import { Search, Sparkles, BookOpen, Compass, Moon, ChevronRight } from 'lucide-react';
+import { DreamEntry, DreamCategory } from '../types/dream';
 
 interface HomeViewProps {
   dreams: DreamEntry[];
-  favorites: string[];
-  recentIds: string[];
-  onToggleFavorite: (id: string) => void;
+  categories: DreamCategory[];
   onSelectDream: (dream: DreamEntry) => void;
-  onQuickSearch: (query: string) => void;
   onSelectCategory: (categoryId: string) => void;
-  setActiveTab: (tab: ActiveTab) => void;
 }
 
 export const HomeView: React.FC<HomeViewProps> = ({
   dreams,
-  favorites,
-  recentIds,
-  onToggleFavorite,
+  categories,
   onSelectDream,
-  onQuickSearch,
   onSelectCategory,
-  setActiveTab,
 }) => {
-  const [heroSearch, setHeroSearch] = useState('');
-  const dailyQuote = DAILY_VERIFIED_QUOTES[0];
+  const [searchQuery, setSearchQuery] = useState('');
 
-  const popularDreams = dreams.filter((d) => d.isPopular).slice(0, 4);
-  const recentDreams = recentIds
-    .map((id) => dreams.find((d) => d.id === id))
-    .filter((d): d is DreamEntry => Boolean(d))
-    .slice(0, 3);
-  const favoriteDreams = favorites
-    .map((id) => dreams.find((d) => d.id === id))
-    .filter((d): d is DreamEntry => Boolean(d))
-    .slice(0, 3);
+  const filteredDreams = useMemo(() => {
+    const q = searchQuery.trim().toLocaleLowerCase('tr-TR');
+    if (!q) return [];
+    return dreams.filter(
+      (dream) =>
+        dream.title.toLocaleLowerCase('tr-TR').includes(q) ||
+        dream.synonyms.some((s) => s.toLocaleLowerCase('tr-TR').includes(q)) ||
+        dream.summary.toLocaleLowerCase('tr-TR').includes(q)
+    );
+  }, [dreams, searchQuery]);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (heroSearch.trim()) {
-      onQuickSearch(heroSearch.trim());
-    }
-  };
+  const popularDreams = useMemo(
+    () => dreams.filter((dream) => dream.isPopular),
+    [dreams]
+  );
 
   return (
-    <div className="space-y-10 pb-24 md:pb-12">
-      {/* Hero Bölümü */}
-      <section className="relative overflow-hidden rounded-3xl bg-emeraldDeep text-creamBg islamic-pattern border border-goldAccent/35 p-6 sm:p-10 shadow-xl">
-        <div className="max-w-2xl relative z-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-goldAccent/20 border border-goldAccent/40 text-goldLight text-xs font-medium mb-4">
-            <Sparkles className="w-3.5 h-3.5" />
-            Güvenilir Klasik Kaynaklar & İslami Hassasiyet
+    <div className="space-y-8 pb-12">
+      {/* Üst Karşılama ve Arama Alanı */}
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-900 p-6 sm:p-10 text-white shadow-xl">
+        <div className="relative z-10 max-w-2xl space-y-4">
+          <div className="inline-flex items-center gap-2 rounded-full bg-emerald-800/60 px-3.5 py-1.5 text-xs font-medium text-emerald-100 border border-emerald-700/50">
+            <Moon className="h-3.5 w-3.5 text-amber-300" />
+            <span>Klasik İslami Tabir Kaynakları</span>
           </div>
-          <h1 className="font-serif text-3xl sm:text-5xl font-bold text-goldLight leading-tight mb-3">
-            Rüyanızın Hikmetini Klasik Eserlerde Arayın
+
+          <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-white leading-tight">
+            Rüyanızdaki Sembollerin Hikmetini Keşfedin
           </h1>
-          <p className="text-sm sm:text-base text-creamBg/80 mb-6 leading-relaxed">
-            İbn Sîrîn geleneği, Abdülganî en-Nablusî ve İbn Şâhîn gibi klasik literatür ışığında
-            bağlama duyarlı, sahih ve ihtiyatlı rüya tabiri kütüphanesi.
+
+          <p className="text-sm sm:text-base text-emerald-100/90 leading-relaxed">
+            Abdulgani en-Nablusi, İbn Şâhîn ve klasik tabir geleneğinden derlenen güvenilir açıklamalarla rüya sembollerini inceleyin.
           </p>
 
-          <form onSubmit={handleSubmit} className="relative flex items-center">
-            <Search className="w-5 h-5 text-goldAccent absolute left-4 pointer-events-none" />
-            <input
-              type="text"
-              value={heroSearch}
-              onChange={(e) => setHeroSearch(e.target.value)}
-              placeholder="Rüyanızda ne gördünüz? (Örn: Denizde yüzmek, yağmur, Kâbe...)"
-              className="w-full pl-12 pr-28 py-4 rounded-2xl bg-creamBg text-emeraldDeep placeholder:text-emeraldDeep/50 font-medium text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-goldAccent shadow-lg"
-            />
-            <button
-              type="submit"
-              className="absolute right-2 px-5 py-2.5 rounded-xl bg-emeraldDeep hover:bg-emeraldRich text-goldLight font-semibold text-sm transition"
-            >
-              Tabir Ara
-            </button>
-          </form>
-
-          <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-creamBg/75">
-            <span>Hızlı Aramalar:</span>
-            {['Denizde yüzmek', 'Yılan görmek', 'Yağmur yağması', 'Altın bulmak'].map((item) => (
-              <button
-                key={item}
-                onClick={() => onQuickSearch(item)}
-                className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-goldAccent/25 text-goldLight transition"
-              >
-                {item}
-              </button>
-            ))}
+          {/* Arama Çubuğu */}
+          <div className="pt-2">
+            <div className="relative">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-emerald-700" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Rüyada ne gördünüz? (Örn: Deniz, Yılan, Uçmak, Kur'an...)"
+                className="w-full rounded-2xl bg-white py-3.5 pl-12 pr-4 text-sm sm:text-base text-stone-900 placeholder:text-stone-400 shadow-lg focus:outline-none focus:ring-2 focus:ring-amber-400"
+              />
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Kaynağı Doğrulanmış Günün Bilgisi */}
-      <section className="rounded-2xl border border-goldAccent/30 bg-creamCard dark:bg-nightCard p-6 shadow-sm">
-        <div className="flex items-center gap-2 text-goldAccent font-bold text-xs uppercase tracking-wider mb-2">
-          <BookOpenCheck className="w-4 h-4" /> Kaynağı Doğrulanmış Günün Bilgisi
-        </div>
-        <blockquote className="font-serif text-lg sm:text-xl text-emeraldDeep dark:text-creamBg leading-relaxed mb-2">
-          {dailyQuote.text}
-        </blockquote>
-        <p className="text-xs font-medium text-emeraldRich dark:text-goldLight">
-          — {dailyQuote.source}
-        </p>
-      </section>
-
-      {/* Öne Çıkan Kategoriler */}
-      <section>
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="font-serif text-2xl font-bold text-emeraldDeep dark:text-goldLight">
-            Rüya Kategorileri (30 Ana Bölüm)
-          </h2>
-          <button
-            onClick={() => setActiveTab('categories')}
-            className="inline-flex items-center gap-1 text-sm font-semibold text-goldAccent hover:underline"
-          >
-            Tümünü Gör <ArrowRight className="w-4 h-4" />
-          </button>
-        </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
-          {DREAM_CATEGORIES.slice(0, 10).map((cat) => (
+      {/* Arama Sonuçları */}
+      {searchQuery.trim() !== '' && (
+        <section className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold text-stone-900">
+              Arama Sonuçları ({filteredDreams.length})
+            </h2>
             <button
-              key={cat.id}
-              onClick={() => onSelectCategory(cat.id)}
-              className="p-4 rounded-2xl border border-goldAccent/20 bg-creamCard dark:bg-nightCard hover:border-goldAccent text-left transition group"
+              onClick={() => setSearchQuery('')}
+              className="text-xs font-medium text-emerald-700 hover:underline"
             >
-              <p className="font-semibold text-sm text-emeraldDeep dark:text-goldLight group-hover:text-goldAccent transition">
-                {cat.name}
-              </p>
-              <p className="text-xs text-emeraldDeep/60 dark:text-creamBg/60 line-clamp-1 mt-1">
-                {cat.description}
-              </p>
+              Aramayı Temizle
             </button>
-          ))}
-        </div>
-      </section>
+          </div>
 
-      {/* En Çok Aranan Rüyalar */}
-      <section>
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="font-serif text-2xl font-bold text-emeraldDeep dark:text-goldLight">
-            En Çok İncelenen Tabirler
-          </h2>
-          <button
-            onClick={() => setActiveTab('search')}
-            className="inline-flex items-center gap-1 text-sm font-semibold text-goldAccent hover:underline"
-          >
-            Kütüphaneye Git <ArrowRight className="w-4 h-4" />
-          </button>
-        </div>
-        <div className="grid sm:grid-cols-2 gap-4">
-          {popularDreams.map((dream) => (
-            <DreamCard
-              key={dream.id}
-              dream={dream}
-              isFavorite={favorites.includes(dream.id)}
-              onToggleFavorite={onToggleFavorite}
-              onSelect={onSelectDream}
-            />
-          ))}
-        </div>
-      </section>
-
-      {/* Son Görüntülenenler ve Favorilerim */}
-      {(recentDreams.length > 0 || favoriteDreams.length > 0) && (
-        <section className="grid md:grid-cols-2 gap-6">
-          {recentDreams.length > 0 && (
-            <div className="rounded-2xl border border-goldAccent/20 bg-creamCard dark:bg-nightCard p-5">
-              <h3 className="font-serif text-xl font-bold text-emeraldDeep dark:text-goldLight flex items-center gap-2 mb-3">
-                <History className="w-5 h-5 text-goldAccent" /> Son Görüntülenen Rüyalar
-              </h3>
-              <div className="space-y-2">
-                {recentDreams.map((d) => (
-                  <button
-                    key={d.id}
-                    onClick={() => onSelectDream(d)}
-                    className="w-full text-left p-3 rounded-xl hover:bg-goldAccent/10 flex items-center justify-between transition"
-                  >
-                    <span className="font-medium text-sm">Rüyada {d.title}</span>
-                    <ArrowRight className="w-4 h-4 text-goldAccent" />
-                  </button>
-                ))}
-              </div>
+          {filteredDreams.length === 0 ? (
+            <div className="rounded-2xl border border-stone-200 bg-white p-8 text-center">
+              <p className="text-stone-600 font-medium">
+                "{searchQuery}" ile eşleşen bir rüya tabiri bulunamadı.
+              </p>
+              <p className="mt-1 text-xs text-stone-500">
+                Farklı bir anahtar kelime deneyebilir veya aşağıdaki kategorilere göz atabilirsiniz.
+              </p>
             </div>
-          )}
-
-          {favoriteDreams.length > 0 && (
-            <div className="rounded-2xl border border-goldAccent/20 bg-creamCard dark:bg-nightCard p-5">
-              <h3 className="font-serif text-xl font-bold text-emeraldDeep dark:text-goldLight flex items-center gap-2 mb-3">
-                <Heart className="w-5 h-5 text-red-500" /> Favorilerim
-              </h3>
-              <div className="space-y-2">
-                {favoriteDreams.map((d) => (
-                  <button
-                    key={d.id}
-                    onClick={() => onSelectDream(d)}
-                    className="w-full text-left p-3 rounded-xl hover:bg-goldAccent/10 flex items-center justify-between transition"
-                  >
-                    <span className="font-medium text-sm">Rüyada {d.title}</span>
-                    <ArrowRight className="w-4 h-4 text-goldAccent" />
-                  </button>
-                ))}
-              </div>
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {filteredDreams.map((dream) => (
+                <button
+                  key={dream.id}
+                  onClick={() => onSelectDream(dream)}
+                  className="group flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 text-left shadow-sm transition hover:border-emerald-300 hover:shadow-md"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="font-semibold text-stone-900 group-hover:text-emerald-800">
+                        {dream.title}
+                      </h3>
+                      <ChevronRight className="h-4 w-4 text-stone-400 group-hover:text-emerald-700" />
+                    </div>
+                    <p className="mt-2 line-clamp-2 text-xs text-stone-600 leading-relaxed">
+                      {dream.summary}
+                    </p>
+                  </div>
+                  <div className="mt-4 flex flex-wrap gap-1.5">
+                    {dream.synonyms.slice(0, 3).map((syn) => (
+                      <span
+                        key={syn}
+                        className="rounded-md bg-stone-100 px-2 py-0.5 text-[11px] text-stone-600"
+                      >
+                        {syn}
+                      </span>
+                    ))}
+                  </div>
+                </button>
+              ))}
             </div>
           )}
         </section>
       )}
 
-      {/* İslami Rüya Adabı Çağrısı */}
-      <section className="rounded-2xl bg-emeraldRich text-creamBg p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="flex items-start gap-3">
-          <Compass className="w-7 h-7 text-goldLight shrink-0 mt-1" />
-          <div>
-            <h3 className="font-serif text-xl font-bold text-goldLight">
-              İslam’da Rüya Adabı ve Salih Rüya Rehberi
-            </h3>
-            <p className="text-sm text-creamBg/80 mt-1">
-              Rahmanî, nefsanî ve şeytanî rüya ayrımı ile korkutucu rüya görüldüğünde yapılacak sünnetleri inceleyin.
-            </p>
-          </div>
-        </div>
-        <button
-          onClick={() => setActiveTab('guide')}
+      {/* Kategoriler */}
+      {searchQuery.trim() === '' && (
+        <>
+          <section className="space-y-4">
+            <div className="flex items-center gap-2">
+              <Compass className="h-5 w-5 text-emerald-700" />
+              <h2 className="text-lg font-bold text-stone-900">Rüya Kategorileri</h2>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+              {categories.map((category) => (
+                <button
+                  key={category.id}
+                  onClick={() => onSelectCategory(category.id)}
+                  className="flex flex-col items-start rounded-2xl border border-stone-200 bg-white p-4 text-left shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50/40"
+                >
+                  <span className="text-2xl mb-2">{category.icon}</span>
+                  <span className="font-semibold text-sm text-stone-900">
+                    {category.name}
+                  </span>
+                  <span className="mt-1 line-clamp-2 text-xs text-stone-500">
+                    {category.description}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          {/* Sık Aranan Tabirler */}
+          <section className="space-y-4">
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-amber-600" />
+              <h2 className="text-lg font-bold text-stone-900">Sık Aranan Tabirler</h2>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              {popularDreams.map((dream) => (
+                <button
+                  key={dream.id}
+                  onClick={() => onSelectDream(dream)}
+                  className="group flex flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 text-left shadow-sm transition hover:border-emerald-300 hover:shadow-md"
+                >
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+                        <BookOpen className="h-3.5 w-3.5" />
+                        {dream.scholarInterpretations.length} Klasik Kaynak
+                      </span>
+                      <ChevronRight className="h-4 w-4 text-stone-400 transition-transform group-hover:translate-x-0.5 group-hover:text-emerald-700" />
+                    </div>
+
+                    <h3 className="mt-2 text-base font-bold text-stone-900 group-hover:text-emerald-800">
+                      {dream.title}
+                    </h3>
+
+                    <p className="mt-1.5 line-clamp-2 text-xs sm:text-sm text-stone-600 leading-relaxed">
+                      {dream.summary}
+                    </p>
+                  </div>
+
+                  <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-[11px] text-stone-500">
+                    <span>{dream.contextVariations.length} farklı bağlam</span>
+                    <span className="font-medium text-emerald-700">Tabiri Oku →</span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </section>
+        </>
+      )}
+    </div>
+  );
+};
+
+export default HomeView;
